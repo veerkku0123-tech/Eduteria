@@ -6,7 +6,18 @@
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <title>VEER PRIME EDUTERIA</title>
   <meta name="description" content="VEER PRIME EDUTERIA — Curated BPSC, Bihar Special, General Studies batches, HD video classes, and PDF notes." />
-  <link rel="icon" href="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%230284c7'/%3E%3Cstop offset='100%25' stop-color='%230f172a'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='120' height='120' rx='24' fill='url(%23g)'/%3E%3Cpath d='M28 34 L46 34 L60 72 L74 34 L92 34 L68 90 L52 90 Z' fill='%23ffffff'/%3E%3Crect x='28' y='96' width='64' height='6' rx='3' fill='%2338bdf8'/%3E%3C/svg%3E" type="image/svg+xml" />
+  <meta property="og:title" content="VEER PRIME EDUTERIA" />
+  <meta property="og:description" content="VEER PRIME EDUTERIA — Curated BPSC, Bihar Special, General Studies batches, HD video classes, and PDF notes." />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="https://cdn.phototourl.com/member/2026-09-25-ade7794f-b531-4bab-ad0d-42fcf268714b.jpg" />
+  <meta property="og:image:secure_url" content="https://cdn.phototourl.com/member/2026-09-25-ade7794f-b531-4bab-ad0d-42fcf268714b.jpg" />
+  <meta property="og:image:type" content="image/jpeg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="VEER PRIME EDUTERIA" />
+  <meta name="twitter:description" content="VEER PRIME EDUTERIA — Curated BPSC, Bihar Special, General Studies batches, HD video classes, and PDF notes." />
+  <meta name="twitter:image" content="https://cdn.phototourl.com/member/2026-09-25-ade7794f-b531-4bab-ad0d-42fcf268714b.jpg" />
+  <link rel="icon" href="https://cdn.phototourl.com/member/2026-09-25-ade7794f-b531-4bab-ad0d-42fcf268714b.jpg" type="image/jpeg" />
+  <link rel="apple-touch-icon" href="https://cdn.phototourl.com/member/2026-09-25-ade7794f-b531-4bab-ad0d-42fcf268714b.jpg" />
   <link rel="dns-prefetch" href="//d1dr8wi3dg91wt.cloudfront.net" />
   <link rel="dns-prefetch" href="//d33ksodax8adxk.cloudfront.net" />
   <link rel="dns-prefetch" href="//d3lkzu943zz6y7.cloudfront.net" />
@@ -44,7 +55,7 @@
   const BRAND = {
     name: "VEER PRIME EDUTERIA",
     subtitle: "BPSC, Bihar Special, General Studies batches, HD lectures, and downloadable PDF notes.",
-    logoUrl: "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%230284c7'/%3E%3Cstop offset='100%25' stop-color='%230f172a'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='120' height='120' rx='24' fill='url(%23g)'/%3E%3Cpath d='M28 34 L46 34 L60 72 L74 34 L92 34 L68 90 L52 90 Z' fill='%23ffffff'/%3E%3Crect x='28' y='96' width='64' height='6' rx='3' fill='%2338bdf8'/%3E%3C/svg%3E",
+    logoUrl: "https://cdn.phototourl.com/member/2026-09-25-ade7794f-b531-4bab-ad0d-42fcf268714b.jpg",
     telegramUrl: "https://t.me/veer_free_batch",
     whatsappUrl: "https://whatsapp.com/channel/0029Vb9AN1hHltYJ44mLbw1R"
   };
@@ -494,8 +505,8 @@
   const imgHtml = (src, alt, cls) => {
     const u = (src && src.trim()) ? src.trim() : BRAND.logoUrl;
     const isLogo = u === BRAND.logoUrl;
-    const finalCls = isLogo ? cls.replace(/\bobject-cover\b/g, "object-contain p-2 bg-slate-100 dark:bg-slate-800") : cls;
-    return `<img src="${esc(u)}" alt="${esc(alt)}" referrerpolicy="no-referrer" loading="lazy" class="${finalCls}" onerror="if(this.src!=='${BRAND.logoUrl}'){this.src='${BRAND.logoUrl}';this.classList.remove('object-cover');this.classList.add('object-contain','p-2','bg-slate-100','dark:bg-slate-800');}" />`;
+    const finalCls = cls;
+    return `<img src="${esc(u)}" alt="${esc(alt)}" referrerpolicy="no-referrer" loading="lazy" class="${finalCls}" onerror="if(this.src!=='${BRAND.logoUrl}'){this.src='${BRAND.logoUrl}';this.classList.add('object-cover');}" />`;
   };
 
   const speedSelectHtml = (id) => `
