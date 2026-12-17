@@ -101,15 +101,116 @@
     try { localStorage.setItem(K_PROG, JSON.stringify(WATCH_PROG)); } catch {}
   };
 
-  const rootEl = document.getElementById("root");
-  if (rootEl) rootEl.innerHTML = '<div class="min-h-screen flex items-center justify-center bg-slate-950 text-slate-200 text-sm font-medium gap-3"><div class="w-6 h-6 rounded-full border-2 border-slate-700 border-t-sky-400 animate-spin"></div><span>Loading VEER PRIME EDUTERIA...</span></div>';
-  let BATCHES = [];
+  // Apply saved theme immediately before first paint
   try {
-    const mf = await (await fetch("./manifest.json", { cache: "no-store" })).json();
-    const parts = await Promise.all((mf.chunks || []).map(fn => fetch("./" + fn).then(r => { if (!r.ok) throw new Error(fn); return r.json(); })));
+    const _th = localStorage.getItem(K_THEME);
+    document.documentElement.classList.toggle("dark", _th ? _th === "dark" : true);
+  } catch {}
+
+  const rootEl = document.getElementById("root");
+  const alreadyWelcomed = (() => {
+    try { return !!sessionStorage.getItem(K_WELCOME); } catch { return false; }
+  })();
+  let _preClosed = alreadyWelcomed;
+  let _dataReady = false;
+  let _dataErr = null;
+  let BATCHES = [];
+
+  // Start background download immediately (0 ms delay, no await yet)
+  const _loadChunks = (async () => {
+    const mfRes = await fetch("./manifest.json", { cache: "no-store" });
+    if (!mfRes.ok) throw new Error("manifest");
+    const mf = await mfRes.json();
+    const parts = await Promise.all((mf.chunks || []).map(async (fn) => {
+      const r = await fetch("./" + fn);
+      if (!r.ok) throw new Error(fn);
+      return r.json();
+    }));
     for (const p of parts) if (p && Array.isArray(p.batches)) BATCHES.push(...p.batches);
-  } catch (e) {
-    if (rootEl) rootEl.innerHTML = '<div class="min-h-screen flex items-center justify-center bg-slate-950 text-rose-400 p-6 text-center text-sm">Data JSON load nahi hua. Page refresh karein.</div>';
+    if (!BATCHES.length) throw new Error("empty");
+    _dataReady = true;
+  })().catch((e) => { _dataErr = e; });
+
+  // Clean shimmer background + instant Welcome Pop-up (same look as real modal)
+  const _skCards = [1, 2, 3, 4, 5, 6].map(() =>
+    '<div class="h-72 rounded-xl bg-slate-200/80 dark:bg-slate-800/80 animate-pulse"></div>'
+  ).join("");
+  const _bgShell =
+    '<div class="min-h-screen flex flex-col bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100">' +
+      '<header class="sticky top-0 z-30 border-b border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-slate-950/95 backdrop-blur-md">' +
+        '<div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">' +
+          '<span class="text-base sm:text-lg font-display font-bold tracking-tight text-slate-900 dark:text-slate-100">' + BRAND.name + '</span>' +
+        '</div>' +
+      '</header>' +
+      '<main class="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-8">' +
+        '<div class="h-24 rounded-xl bg-slate-200/80 dark:bg-slate-800/80 animate-pulse"></div>' +
+        '<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">' + _skCards + '</div>' +
+      '</main>' +
+    '</div>';
+
+  const _prePopup =
+    '<div id="pre-welcome" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/65 backdrop-blur-sm p-4" role="dialog" aria-modal="true">' +
+      '<div class="relative w-full max-w-md rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl p-6 sm:p-8 text-center">' +
+        '<button type="button" id="pre-close-x" aria-label="Close" class="absolute top-4 right-4 p-2 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">' +
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>' +
+        '</button>' +
+        '<div class="mx-auto mb-5 w-20 h-20 rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800">' +
+          '<img src="' + BRAND.logoUrl + '" alt="' + BRAND.name + '" referrerpolicy="no-referrer" class="w-full h-full object-cover" />' +
+        '</div>' +
+        '<h2 class="text-xl sm:text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100 mb-6">' + BRAND.name + '</h2>' +
+        '<div class="flex flex-col gap-3">' +
+          '<div class="grid grid-cols-2 gap-3">' +
+            '<a href="' + BRAND.telegramUrl + '" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium bg-sky-50 dark:bg-sky-950/60 text-sky-700 dark:text-sky-300 border border-sky-200 dark:border-sky-800/70 hover:bg-sky-100 dark:hover:bg-sky-900/60 whitespace-nowrap">' +
+              '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4 shrink-0"><path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"/><path d="m21.854 2.147-10.94 10.939"/></svg><span>Telegram</span>' +
+            '</a>' +
+            '<a href="' + BRAND.whatsappUrl + '" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/70 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 whitespace-nowrap">' +
+              '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4 shrink-0 text-emerald-600 dark:text-emerald-400"><path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719"/></svg><span>WhatsApp</span>' +
+            '</a>' +
+          '</div>' +
+          '<button type="button" id="pre-start-btn" class="mt-1 w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl text-sm font-semibold bg-sky-600 hover:bg-sky-700 text-white shadow-sm cursor-pointer">' +
+            '<span>Start Learning</span>' +
+            '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>' +
+          '</button>' +
+        '</div>' +
+      '</div>' +
+    '</div>';
+
+  let _preKey = null;
+  if (rootEl) {
+    rootEl.innerHTML = _preClosed ? _bgShell : (_bgShell + _prePopup);
+    if (!_preClosed) {
+      const _onStart = () => {
+        if (_preClosed) return;
+        _preClosed = true;
+        try { sessionStorage.setItem(K_WELCOME, "1"); } catch {}
+        const sb = document.getElementById("pre-start-btn");
+        if (!_dataReady && !_dataErr && sb) {
+          sb.disabled = true;
+          sb.style.opacity = "0.85";
+          sb.innerHTML = '<span class="animate-spin" style="width:16px;height:16px;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:9999px;display:inline-block"></span><span>Loading...</span>';
+        }
+      };
+      const _sb = document.getElementById("pre-start-btn");
+      const _sx = document.getElementById("pre-close-x");
+      if (_sb) _sb.onclick = _onStart;
+      if (_sx) _sx.onclick = _onStart;
+      _preKey = (ev) => { if (ev.key === "Escape") _onStart(); };
+      document.addEventListener("keydown", _preKey);
+    }
+  }
+
+  // Wait for background JSON load to finish (user stays on pop-up seamlessly)
+  await _loadChunks;
+  if (_preKey) { document.removeEventListener("keydown", _preKey); _preKey = null; }
+
+  if (_dataErr || !BATCHES.length) {
+    if (rootEl) {
+      rootEl.innerHTML =
+        '<div class="min-h-screen flex flex-col items-center justify-center bg-slate-950 text-rose-400 p-6 text-center text-sm gap-4">' +
+          '<p>Data JSON load nahi hua. Network check karke retry karein.</p>' +
+          '<button type="button" onclick="location.reload()" class="px-4 py-2 rounded-lg bg-sky-600 text-white text-xs font-semibold cursor-pointer">Retry</button>' +
+        '</div>';
+    }
     return;
   }
   const BATCH_MAP = new Map(BATCHES.map(b => [b.id, b]));
@@ -211,7 +312,8 @@
       const parsed = JSON.parse(raw);
       if (parsed && typeof parsed === "object") Object.assign(S, parsed);
     }
-    if (!sessionStorage.getItem(K_WELCOME)) S.showWelcome = true;
+    if (!_preClosed && !alreadyWelcomed) S.showWelcome = true;
+    else S.showWelcome = false;
   } catch {}
 
   const persistState = () => {
